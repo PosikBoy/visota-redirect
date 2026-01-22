@@ -10,7 +10,13 @@ export class TrackingController {
 
   @Get()
   trackAndRedirect(@Req() req: Request, @Res() res: Response) {
-    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    // Get real IP from proxy headers (X-Forwarded-For, X-Real-IP)
+    const ip =
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+      (req.headers['x-real-ip'] as string) ||
+      req.ip ||
+      req.socket.remoteAddress ||
+      'unknown';
     const userAgent = req.headers['user-agent'] || 'unknown';
     const timestamp = new Date();
 
